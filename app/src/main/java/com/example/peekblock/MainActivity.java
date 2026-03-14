@@ -3,8 +3,10 @@ package com.example.peekblock;
 import android.Manifest;
 import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -20,6 +22,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
@@ -31,9 +34,11 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.textfield.TextInputEditText;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.mlkit.vision.common.InputImage;
 import com.google.mlkit.vision.face.Face;
@@ -53,6 +58,8 @@ public class MainActivity extends AppCompatActivity {
 
     private static final int PERMISSION_REQUEST_CODE = 100;
     private static final int OVERLAY_PERMISSION_CODE = 101;
+    private static final String PREFS_NAME = "PeekBlockPrefs";
+    private static final String KEY_PRIVACY_ACCEPTED = "privacy_accepted";
     
     private PreviewView previewView;
     private MaterialCardView cameraCard;
@@ -62,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
     private View warningText;
     private SwitchMaterial switchPrivacy;
     private SwitchMaterial switchSmsProtection;
+    private SwitchMaterial switchCameraProtection;
     
     private SwitchMaterial switchBlur;
     private SwitchMaterial switchSideBlur;
@@ -72,6 +80,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvProximity;
     private TextView tvStatusLabel;
     private TextView tvSmsAlerts;
+    private TextView tvCameraAlerts;
     private CircularProgressIndicator riskProgress;
     
     private ExecutorService cameraExecutor;
@@ -80,14 +89,27 @@ public class MainActivity extends AppCompatActivity {
     private Toast currentToast;
     private boolean isVibrating = false;
     private int smsAlertCount = 0;
+    private int cameraAlertCount = 0;
 
     private ProcessCameraProvider cameraProvider;
 
-    private final BroadcastReceiver smsAlertReceiver = new BroadcastReceiver() {
+    // Email Scanner UI
+    private TextInputEditText etEmailContent;
+    private MaterialButton btnScanEmail;
+    private View layoutEmailResult;
+    private TextView tvEmailRiskLevel;
+    private TextView tvEmailRiskDescription;
+
+    private final BroadcastReceiver alertReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            smsAlertCount++;
-            runOnUiThread(() -> tvSmsAlerts.setText(String.valueOf(smsAlertCount)));
+            if ("com.example.peekblock.SMS_ALERT".equals(intent.getAction())) {
+                smsAlertCount++;
+                runOnUiThread(() -> tvSmsAlerts.setText(String.valueOf(smsAlertCount)));
+            } else if ("com.example.peekblock.CAMERA_ALERT".equals(intent.getAction())) {
+                cameraAlertCount++;
+                runOnUiThread(() -> tvCameraAlerts.setText(String.valueOf(cameraAlertCount)));
+            }
         }
     };
 
@@ -95,6 +117,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        showPrivacyNoticeIfNeeded();
 
         previewView = findViewById(R.id.previewView);
         cameraCard = findViewById(R.id.cameraCard);
@@ -104,6 +128,7 @@ public class MainActivity extends AppCompatActivity {
         warningText = findViewById(R.id.warningText);
         switchPrivacy = findViewById(R.id.switchPrivacy);
         switchSmsProtection = findViewById(R.id.switchSmsProtection);
+        switchCameraProtection = findViewById(R.id.switchCameraProtection);
         
         switchBlur = findViewById(R.id.switchBlur);
         switchSideBlur = findViewById(R.id.switchSideBlur);
@@ -114,7 +139,17 @@ public class MainActivity extends AppCompatActivity {
         tvProximity = findViewById(R.id.tvProximity);
         tvStatusLabel = findViewById(R.id.tvStatusLabel);
         tvSmsAlerts = findViewById(R.id.tvSmsAlerts);
+        tvCameraAlerts = findViewById(R.id.tvCameraAlerts);
         riskProgress = findViewById(R.id.riskProgress);
+
+        // Email Scanner
+        etEmailContent = findViewById(R.id.etEmailContent);
+        btnScanEmail = findViewById(R.id.btnScanEmail);
+        layoutEmailResult = findViewById(R.id.layoutEmailResult);
+        tvEmailRiskLevel = findViewById(R.id.tvEmailRiskLevel);
+        tvEmailRiskDescription = findViewById(R.id.tvEmailRiskDescription);
+
+        btnScanEmail.setOnClickListener(v -> scanEmail());
 
         // Sync UI with current service state
         if (PeekBlockService.isServiceRunning) {
@@ -143,6 +178,11 @@ public class MainActivity extends AppCompatActivity {
             if (isChecked) {
                 checkPermissions();
             }
+        });
+
+        switchCameraProtection.setChecked(PeekBlockService.useCameraProtection);
+        switchCameraProtection.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            PeekBlockService.useCameraProtection = isChecked;
         });
 
         // Sync toggle switches with Service's static settings
@@ -179,8 +219,85 @@ public class MainActivity extends AppCompatActivity {
             }
         }, ContextCompat.getMainExecutor(this));
 
-        registerReceiver(smsAlertReceiver, new IntentFilter("com.example.peekblock.SMS_ALERT"), 
-                Context.RECEIVER_NOT_EXPORTED);
+        IntentFilter filter = new IntentFilter();
+        filter.addAction("com.example.peekblock.SMS_ALERT");
+        filter.addAction("com.example.peekblock.CAMERA_ALERT");
+        
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(alertReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(alertReceiver, filter);
+        }
+    }
+
+    private void showPrivacyNoticeIfNeeded() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        boolean accepted = prefs.getBoolean(KEY_PRIVACY_ACCEPTED, false);
+
+        if (!accepted) {
+            new AlertDialog.Builder(this)
+                .setTitle("Privacy Notice")
+                .setMessage("Your privacy is our priority:\n\n" +
+                        "• No images or messages are stored\n" +
+                        "• All analysis happens on your device\n" +
+                        "• No data is shared with external servers")
+                .setPositiveButton("I Understand", (dialog, which) -> {
+                    prefs.edit().putBoolean(KEY_PRIVACY_ACCEPTED, true).apply();
+                })
+                .setCancelable(false)
+                .show();
+        }
+    }
+
+    private void scanEmail() {
+        String content = etEmailContent.getText().toString().trim().toLowerCase();
+        if (content.isEmpty()) {
+            Toast.makeText(this, "Please paste email content first", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        int score = 0;
+        List<String> indicators = new ArrayList<>();
+
+        if (content.contains("urgent") || content.contains("immediate action") || content.contains("suspended")) {
+            score += 30;
+            indicators.add("Urgency/Threat keywords");
+        }
+        if (content.contains("bank") || content.contains("account") || content.contains("payment") || content.contains("invoice")) {
+            score += 20;
+            indicators.add("Financial context");
+        }
+        if (content.contains("verify") || content.contains("login") || content.contains("password")) {
+            score += 20;
+            indicators.add("Credential request");
+        }
+        if (content.contains("http") || content.contains("www.") || content.contains(".com") || content.contains(".net")) {
+            score += 20;
+            indicators.add("Contains links");
+        }
+        if (content.contains("bit.ly") || content.contains("tinyurl") || content.contains("t.co")) {
+            score += 40;
+            indicators.add("Shortened URLs");
+        }
+        if (content.contains("dear customer") || content.contains("dear user")) {
+            score += 10;
+            indicators.add("Generic greeting");
+        }
+
+        layoutEmailResult.setVisibility(View.VISIBLE);
+        if (score >= 60) {
+            tvEmailRiskLevel.setText("Risk Level: High");
+            tvEmailRiskLevel.setTextColor(Color.RED);
+            tvEmailRiskDescription.setText("High probability of a scam! Indicators: " + String.join(", ", indicators));
+        } else if (score >= 30) {
+            tvEmailRiskLevel.setText("Risk Level: Medium");
+            tvEmailRiskLevel.setTextColor(Color.parseColor("#FBC02D"));
+            tvEmailRiskDescription.setText("Exercise caution. Indicators: " + String.join(", ", indicators));
+        } else {
+            tvEmailRiskLevel.setText("Risk Level: Low");
+            tvEmailRiskLevel.setTextColor(Color.parseColor("#388E3C"));
+            tvEmailRiskDescription.setText("No major scam indicators detected.");
+        }
     }
 
     private void updateServiceSettings() {
@@ -420,7 +537,7 @@ public class MainActivity extends AppCompatActivity {
         cameraExecutor.shutdown(); 
         stopVibration(); 
         try {
-            unregisterReceiver(smsAlertReceiver);
+            unregisterReceiver(alertReceiver);
         } catch (Exception e) {
             // Ignored
         }

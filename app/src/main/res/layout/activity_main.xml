@@ -126,7 +126,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:weightSum="3"
+                        android:weightSum="4"
                         android:layout_marginTop="16dp"
                         app:layout_constraintTop_toBottomOf="@id/divider">
 
@@ -140,7 +140,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Proximity"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:fontFamily="sans-serif"
                                 android:textColor="#5F6368" />
                             <TextView
@@ -148,7 +148,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="N/A"
-                                android:textSize="14sp"
+                                android:textSize="12sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:textColor="#202124"
                                 android:layout_marginTop="4dp" />
@@ -164,7 +164,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Status"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:fontFamily="sans-serif"
                                 android:textColor="#5F6368" />
                             <TextView
@@ -172,7 +172,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="SAFE"
-                                android:textSize="14sp"
+                                android:textSize="12sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:textColor="#388E3C"
                                 android:layout_marginTop="4dp" />
@@ -188,7 +188,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="SMS Alerts"
-                                android:textSize="12sp"
+                                android:textSize="11sp"
                                 android:fontFamily="sans-serif"
                                 android:textColor="#5F6368" />
                             <TextView
@@ -196,7 +196,31 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0"
-                                android:textSize="14sp"
+                                android:textSize="12sp"
+                                android:fontFamily="sans-serif-medium"
+                                android:textColor="#202124"
+                                android:layout_marginTop="4dp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:gravity="center">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Cam Alerts"
+                                android:textSize="11sp"
+                                android:fontFamily="sans-serif"
+                                android:textColor="#5F6368" />
+                            <TextView
+                                android:id="@+id/tvCameraAlerts"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0"
+                                android:textSize="12sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:textColor="#202124"
                                 android:layout_marginTop="4dp" />
@@ -216,6 +240,87 @@
                         app:layout_constraintTop_toBottomOf="@id/layoutStats" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Email Scanner Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="#E0E0E0"
+                android:layout_marginBottom="24dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="24dp"
+                    android:background="@android:color/white">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="EMAIL SCAM SCANNER"
+                        android:textSize="12sp"
+                        android:letterSpacing="0.1"
+                        android:fontFamily="sans-serif-medium"
+                        android:textColor="#5F6368"
+                        android:layout_marginBottom="16dp"/>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Paste email content here"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etEmailContent"
+                            android:layout_width="match_parent"
+                            android:layout_height="120dp"
+                            android:gravity="top"
+                            android:inputType="textMultiLine"/>
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnScanEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Scan for Scams"
+                        android:layout_marginTop="16dp"
+                        app:cornerRadius="12dp"
+                        android:padding="12dp"
+                        android:backgroundTint="#1A73E8"/>
+
+                    <LinearLayout
+                        android:id="@+id/layoutEmailResult"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginTop="16dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/tvEmailRiskLevel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Risk Level: High"
+                            android:textSize="16sp"
+                            android:fontFamily="sans-serif-medium"
+                            android:textColor="@android:color/holo_red_dark"/>
+
+                        <TextView
+                            android:id="@+id/tvEmailRiskDescription"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="This email contains multiple scam indicators."
+                            android:textSize="14sp"
+                            android:textColor="#5F6368"
+                            android:layout_marginTop="4dp"/>
+                    </LinearLayout>
+
+                </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Camera Preview Card -->
@@ -265,6 +370,16 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="SMS Scam Detection"
+                        android:textSize="18sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:layout_marginBottom="8dp"
+                        android:checked="true" />
+
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/switchCameraProtection"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Camera Privacy Alert"
                         android:textSize="18sp"
                         android:fontFamily="sans-serif-medium"
                         android:layout_marginBottom="16dp"

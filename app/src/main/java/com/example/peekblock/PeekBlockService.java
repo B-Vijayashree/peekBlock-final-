@@ -7,6 +7,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.PixelFormat;
+import android.hardware.camera2.CameraManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.VibrationEffect;
@@ -19,6 +20,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
@@ -48,11 +50,13 @@ public class PeekBlockService extends Service implements LifecycleOwner {
     public static final String ACTION_STOP_DETECTION = "ACTION_STOP_DETECTION";
     private static final String CHANNEL_ID = "PeekBlockChannel";
     private static final int NOTIFICATION_ID = 1;
+    private static final int CAMERA_ALERT_ID = 2;
 
     private LifecycleRegistry lifecycleRegistry;
     private ExecutorService cameraExecutor;
     private FaceDetector detector;
     private WindowManager windowManager;
+    private CameraManager cameraManager;
     
     private View fullOverlay;
     private View sideBlurLeft;
@@ -72,8 +76,20 @@ public class PeekBlockService extends Service implements LifecycleOwner {
     public static boolean useSideBlur = false;
     public static boolean useToast = false;
     public static boolean useVibrate = false;
+    public static boolean useCameraProtection = true;
     
     public static boolean isServiceRunning = false;
+    private boolean isInternalCameraUsage = false;
+
+    private final CameraManager.AvailabilityCallback availabilityCallback = new CameraManager.AvailabilityCallback() {
+        @Override
+        public void onCameraUnavailable(@NonNull String cameraId) {
+            super.onCameraUnavailable(cameraId);
+            if (useCameraProtection && !isInternalCameraUsage) {
+                showCameraUsageAlert();
+            }
+        }
+    };
 
     @Override
     public void onCreate() {
@@ -88,7 +104,12 @@ public class PeekBlockService extends Service implements LifecycleOwner {
         cameraExecutor = Executors.newSingleThreadExecutor();
 
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+        cameraManager = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
         
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            cameraManager.registerAvailabilityCallback(availabilityCallback, null);
+        }
+
         LayoutInflater inflater = LayoutInflater.from(this);
         fullOverlay = inflater.inflate(R.layout.overlay_blur, null);
         sideBlurLeft = inflater.inflate(R.layout.overlay_side_left, null);
@@ -121,6 +142,7 @@ public class PeekBlockService extends Service implements LifecycleOwner {
     }
 
     private void startCamera() {
+        isInternalCameraUsage = true;
         ListenableFuture<ProcessCameraProvider> cameraProviderFuture = ProcessCameraProvider.getInstance(this);
         cameraProviderFuture.addListener(() -> {
             try {
@@ -138,6 +160,7 @@ public class PeekBlockService extends Service implements LifecycleOwner {
 
             } catch (ExecutionException | InterruptedException e) {
                 Log.e("PeekBlockService", "Camera init failed", e);
+                isInternalCameraUsage = false;
             }
         }, ContextCompat.getMainExecutor(this));
     }
@@ -189,6 +212,22 @@ public class PeekBlockService extends Service implements LifecycleOwner {
                     }
                 })
                 .addOnCompleteListener(task -> imageProxy.close());
+    }
+
+    private void showCameraUsageAlert() {
+        NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setContentTitle("⚠ Camera Privacy Alert")
+                .setContentText("The camera is being accessed by another application.")
+                .setSmallIcon(android.R.drawable.ic_menu_camera)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .build();
+        notificationManager.notify(CAMERA_ALERT_ID, notification);
+        
+        ContextCompat.getMainExecutor(this).execute(() -> {
+            Toast.makeText(this, "⚠ Warning: Camera accessed by another app!", Toast.LENGTH_LONG).show();
+        });
     }
 
     private void showSecurityActions(boolean left, boolean right) {
@@ -309,6 +348,9 @@ public class PeekBlockService extends Service implements LifecycleOwner {
         lifecycleRegistry.setCurrentState(Lifecycle.State.DESTROYED);
         cameraExecutor.shutdown();
         hideSecurityActions();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            cameraManager.unregisterAvailabilityCallback(availabilityCallback);
+        }
     }
 
     @Nullable @Override public IBinder onBind(Intent intent) { return null; }
