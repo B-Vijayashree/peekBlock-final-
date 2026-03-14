@@ -1,8 +1,10 @@
 package com.example.peekblock;
 
 import android.Manifest;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -39,6 +41,7 @@ import com.google.mlkit.vision.face.FaceDetection;
 import com.google.mlkit.vision.face.FaceDetector;
 import com.google.mlkit.vision.face.FaceDetectorOptions;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutionException;
@@ -48,7 +51,7 @@ import java.util.concurrent.Executors;
 @androidx.annotation.OptIn(markerClass = androidx.camera.core.ExperimentalGetImage.class)
 public class MainActivity extends AppCompatActivity {
 
-    private static final int CAMERA_PERMISSION_CODE = 100;
+    private static final int PERMISSION_REQUEST_CODE = 100;
     private static final int OVERLAY_PERMISSION_CODE = 101;
     
     private PreviewView previewView;
@@ -58,6 +61,7 @@ public class MainActivity extends AppCompatActivity {
     private View sideBlurRight;
     private View warningText;
     private SwitchMaterial switchPrivacy;
+    private SwitchMaterial switchSmsProtection;
     
     private SwitchMaterial switchBlur;
     private SwitchMaterial switchSideBlur;
@@ -67,6 +71,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvFraudPercentage;
     private TextView tvProximity;
     private TextView tvStatusLabel;
+    private TextView tvSmsAlerts;
     private CircularProgressIndicator riskProgress;
     
     private ExecutorService cameraExecutor;
@@ -74,8 +79,17 @@ public class MainActivity extends AppCompatActivity {
     private boolean isPrivacyModeEnabled = false;
     private Toast currentToast;
     private boolean isVibrating = false;
+    private int smsAlertCount = 0;
 
     private ProcessCameraProvider cameraProvider;
+
+    private final BroadcastReceiver smsAlertReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            smsAlertCount++;
+            runOnUiThread(() -> tvSmsAlerts.setText(String.valueOf(smsAlertCount)));
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,6 +103,7 @@ public class MainActivity extends AppCompatActivity {
         sideBlurRight = findViewById(R.id.sideBlurRight);
         warningText = findViewById(R.id.warningText);
         switchPrivacy = findViewById(R.id.switchPrivacy);
+        switchSmsProtection = findViewById(R.id.switchSmsProtection);
         
         switchBlur = findViewById(R.id.switchBlur);
         switchSideBlur = findViewById(R.id.switchSideBlur);
@@ -98,6 +113,7 @@ public class MainActivity extends AppCompatActivity {
         tvFraudPercentage = findViewById(R.id.tvFraudPercentage);
         tvProximity = findViewById(R.id.tvProximity);
         tvStatusLabel = findViewById(R.id.tvStatusLabel);
+        tvSmsAlerts = findViewById(R.id.tvSmsAlerts);
         riskProgress = findViewById(R.id.riskProgress);
 
         // Sync UI with current service state
@@ -120,6 +136,12 @@ public class MainActivity extends AppCompatActivity {
                 resetDashboard();
                 startServiceAction(PeekBlockService.ACTION_STOP_DETECTION);
                 stopCamera(); 
+            }
+        });
+
+        switchSmsProtection.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                checkPermissions();
             }
         });
 
@@ -156,6 +178,9 @@ public class MainActivity extends AppCompatActivity {
                 Log.e("PeekBlock", "Camera provider error", e);
             }
         }, ContextCompat.getMainExecutor(this));
+
+        registerReceiver(smsAlertReceiver, new IntentFilter("com.example.peekblock.SMS_ALERT"), 
+                Context.RECEIVER_NOT_EXPORTED);
     }
 
     private void updateServiceSettings() {
@@ -185,10 +210,26 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void checkPermissions() {
+        List<String> permissionsToRequest = new ArrayList<>();
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION_CODE);
+            permissionsToRequest.add(Manifest.permission.CAMERA);
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_SMS) != PackageManager.PERMISSION_GRANTED) {
+            permissionsToRequest.add(Manifest.permission.RECEIVE_SMS);
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED) {
+            permissionsToRequest.add(Manifest.permission.READ_SMS);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                permissionsToRequest.add(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        }
+
+        if (!permissionsToRequest.isEmpty()) {
+            ActivityCompat.requestPermissions(this, permissionsToRequest.toArray(new String[0]), PERMISSION_REQUEST_CODE);
         } else {
-            startCamera();
+            if (isPrivacyModeEnabled) startCamera();
         }
     }
 
@@ -361,8 +402,16 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == CAMERA_PERMISSION_CODE && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            if (isPrivacyModeEnabled) startCamera();
+        if (requestCode == PERMISSION_REQUEST_CODE) {
+             boolean cameraGranted = false;
+             for (int i = 0; i < permissions.length; i++) {
+                 if (permissions[i].equals(Manifest.permission.CAMERA) && grantResults[i] == PackageManager.PERMISSION_GRANTED) {
+                     cameraGranted = true;
+                 }
+             }
+             if (cameraGranted && isPrivacyModeEnabled) {
+                 startCamera();
+             }
         }
     }
 
@@ -370,5 +419,10 @@ public class MainActivity extends AppCompatActivity {
         super.onDestroy(); 
         cameraExecutor.shutdown(); 
         stopVibration(); 
+        try {
+            unregisterReceiver(smsAlertReceiver);
+        } catch (Exception e) {
+            // Ignored
+        }
     }
 }
