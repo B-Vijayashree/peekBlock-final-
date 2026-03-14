@@ -1,3 +1,31 @@
 <resources>
     <string name="app_name">PeekBlock</string>
+    <string name="status">Status</string>
+    <string name="safe">SAFE</string>
+    <string name="sms_alerts">SMS Alerts</string>
+    <string name="_0">0</string>
+    <string name="cam_alerts">Cam Alerts</string>
+    <string name="_01">0</string>
+    <string name="n_a">N/A</string>
+    <string name="proximity">Proximity</string>
+    <string name="risk">Risk</string>
+    <string name="_02">0%</string>
+    <string name="security_overview">SECURITY OVERVIEW</string>
+    <string name="ai_powered_privacy_shield">AI-Powered Privacy Shield</string>
+    <string name="peekblock">PeekBlock</string>
+    <string name="privacy_breach_detected">PRIVACY BREACH DETECTED</string>
+    <string name="silent_vibration">Silent Vibration</string>
+    <string name="tactile_toast">Tactile Toast</string>
+    <string name="dynamic_side_blur">Dynamic Side Blur</string>
+    <string name="full_screen_blur">Full Screen Blur</string>
+    <string name="alert_strategies">Alert Strategies</string>
+    <string name="camera_privacy_alert">Camera Privacy Alert</string>
+    <string name="sms_scam_detection">SMS Scam Detection</string>
+    <string name="privacy_shield">Privacy Shield</string>
+    <string name="this_email_contains_multiple_scam_indicators">This email contains multiple scam indicators.</string>
+    <string name="risk_level_high">Risk Level: High</string>
+    <string name="scan_for_scams">Scan for Scams</string>
+    <string name="paste_email_content_here">Paste email content here</string>
+    <string name="email_scam_scanner">EMAIL SCAM SCANNER</string>
+    <string name="local_processing_active_no_data_stored">Local processing active. No data stored.</string>
 </resources>

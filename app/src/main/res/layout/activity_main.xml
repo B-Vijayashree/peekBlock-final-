@@ -22,7 +22,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="PeekBlock"
+                android:text="@string/peekblock"
                 android:textSize="36sp"
                 android:fontFamily="sans-serif-medium"
                 android:letterSpacing="0.05"
@@ -34,7 +34,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="AI-Powered Privacy Shield"
+                android:text="@string/ai_powered_privacy_shield"
                 android:textSize="14sp"
                 android:fontFamily="sans-serif-light"
                 android:letterSpacing="0.2"
@@ -62,7 +62,7 @@
                         android:id="@+id/tvSecurityHeader"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="SECURITY OVERVIEW"
+                        android:text="@string/security_overview"
                         android:textSize="12sp"
                         android:letterSpacing="0.1"
                         android:fontFamily="sans-serif-medium"
@@ -99,7 +99,7 @@
                             android:id="@+id/tvFraudPercentage"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="0%"
+                            android:text="@string/_02"
                             android:textSize="28sp"
                             android:fontFamily="sans-serif-medium"
                             android:textColor="#202124" />
@@ -107,7 +107,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Risk"
+                            android:text="@string/risk"
                             android:textSize="12sp"
                             android:fontFamily="sans-serif"
                             android:textColor="#5F6368" />
@@ -125,6 +125,7 @@
                         android:id="@+id/layoutStats"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:baselineAligned="false"
                         android:orientation="horizontal"
                         android:weightSum="4"
                         android:layout_marginTop="16dp"
@@ -139,7 +140,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Proximity"
+                                android:text="@string/proximity"
                                 android:textSize="11sp"
                                 android:fontFamily="sans-serif"
                                 android:textColor="#5F6368" />
@@ -147,7 +148,7 @@
                                 android:id="@+id/tvProximity"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="N/A"
+                                android:text="@string/n_a"
                                 android:textSize="12sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:textColor="#202124"
@@ -163,19 +164,21 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Status"
+                                android:text="@string/status"
                                 android:textSize="11sp"
                                 android:fontFamily="sans-serif"
                                 android:textColor="#5F6368" />
+
                             <TextView
                                 android:id="@+id/tvStatusLabel"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="SAFE"
-                                android:textSize="12sp"
+                                android:layout_marginTop="4dp"
                                 android:fontFamily="sans-serif-medium"
+                                android:text="@string/safe"
                                 android:textColor="#388E3C"
-                                android:layout_marginTop="4dp" />
+                                android:textSize="12sp"
+                                tools:ignore="TextContrastCheck" />
                         </LinearLayout>
 
                         <LinearLayout
@@ -187,7 +190,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="SMS Alerts"
+                                android:text="@string/sms_alerts"
                                 android:textSize="11sp"
                                 android:fontFamily="sans-serif"
                                 android:textColor="#5F6368" />
@@ -195,7 +198,7 @@
                                 android:id="@+id/tvSmsAlerts"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0"
+                                android:text="@string/_0"
                                 android:textSize="12sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:textColor="#202124"
@@ -211,7 +214,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Cam Alerts"
+                                android:text="@string/cam_alerts"
                                 android:textSize="11sp"
                                 android:fontFamily="sans-serif"
                                 android:textColor="#5F6368" />
@@ -219,7 +222,7 @@
                                 android:id="@+id/tvCameraAlerts"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="0"
+                                android:text="@string/_01"
                                 android:textSize="12sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:textColor="#202124"
@@ -230,14 +233,16 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Local processing active. No data stored."
-                        android:textSize="11sp"
-                        android:textColor="#9AA0A6"
-                        android:fontFamily="sans-serif-light"
-                        android:textStyle="italic"
-                        android:textAlignment="center"
                         android:layout_marginTop="16dp"
-                        app:layout_constraintTop_toBottomOf="@id/layoutStats" />
+                        android:fontFamily="sans-serif-light"
+                        android:text="@string/local_processing_active_no_data_stored"
+                        android:textAlignment="center"
+                        android:textColor="#9AA0A6"
+                        android:textSize="11sp"
+                        android:textStyle="italic"
+                        app:layout_constraintTop_toBottomOf="@id/layoutStats"
+                        tools:ignore="TextContrastCheck"
+                        tools:layout_editor_absoluteX="24dp" />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -262,7 +267,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="EMAIL SCAM SCANNER"
+                        android:text="@string/email_scam_scanner"
                         android:textSize="12sp"
                         android:letterSpacing="0.1"
                         android:fontFamily="sans-serif-medium"
@@ -272,7 +277,7 @@
                     <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Paste email content here"
+                        android:hint="@string/paste_email_content_here"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
 
                         <com.google.android.material.textfield.TextInputEditText
@@ -280,18 +285,20 @@
                             android:layout_width="match_parent"
                             android:layout_height="120dp"
                             android:gravity="top"
-                            android:inputType="textMultiLine"/>
+                            android:inputType="textMultiLine"
+                            tools:ignore="TextContrastCheck,VisualLintTextFieldSize" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnScanEmail"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Scan for Scams"
+                        android:text="@string/scan_for_scams"
                         android:layout_marginTop="16dp"
                         app:cornerRadius="12dp"
                         android:padding="12dp"
-                        android:backgroundTint="#1A73E8"/>
+                        android:backgroundTint="#1A73E8"
+                        tools:ignore="VisualLintButtonSize" />
 
                     <LinearLayout
                         android:id="@+id/layoutEmailResult"
@@ -305,7 +312,7 @@
                             android:id="@+id/tvEmailRiskLevel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Risk Level: High"
+                            android:text="@string/risk_level_high"
                             android:textSize="16sp"
                             android:fontFamily="sans-serif-medium"
                             android:textColor="@android:color/holo_red_dark"/>
@@ -314,7 +321,7 @@
                             android:id="@+id/tvEmailRiskDescription"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="This email contains multiple scam indicators."
+                            android:text="@string/this_email_contains_multiple_scam_indicators"
                             android:textSize="14sp"
                             android:textColor="#5F6368"
                             android:layout_marginTop="4dp"/>
@@ -360,35 +367,38 @@
                         android:id="@+id/switchPrivacy"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Privacy Shield"
+                        android:text="@string/privacy_shield"
                         android:textSize="18sp"
                         android:fontFamily="sans-serif-medium"
-                        android:layout_marginBottom="8dp" />
+                        android:layout_marginBottom="8dp"
+                        tools:ignore="VisualLintButtonSize" />
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/switchSmsProtection"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="SMS Scam Detection"
+                        android:text="@string/sms_scam_detection"
                         android:textSize="18sp"
                         android:fontFamily="sans-serif-medium"
                         android:layout_marginBottom="8dp"
-                        android:checked="true" />
+                        android:checked="true"
+                        tools:ignore="VisualLintButtonSize" />
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/switchCameraProtection"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Camera Privacy Alert"
+                        android:text="@string/camera_privacy_alert"
                         android:textSize="18sp"
                         android:fontFamily="sans-serif-medium"
                         android:layout_marginBottom="16dp"
-                        android:checked="true" />
+                        android:checked="true"
+                        tools:ignore="VisualLintButtonSize" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Alert Strategies"
+                        android:text="@string/alert_strategies"
                         android:textSize="14sp"
                         android:fontFamily="sans-serif-medium"
                         android:textColor="#5F6368"
@@ -398,30 +408,34 @@
                         android:id="@+id/switchBlur"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Full Screen Blur"
+                        android:text="@string/full_screen_blur"
                         android:fontFamily="sans-serif"
-                        android:checked="true" />
+                        android:checked="true"
+                        tools:ignore="VisualLintButtonSize" />
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/switchSideBlur"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Dynamic Side Blur"
-                        android:fontFamily="sans-serif" />
+                        android:text="@string/dynamic_side_blur"
+                        android:fontFamily="sans-serif"
+                        tools:ignore="VisualLintButtonSize" />
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/switchToast"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Tactile Toast"
-                        android:fontFamily="sans-serif" />
+                        android:text="@string/tactile_toast"
+                        android:fontFamily="sans-serif"
+                        tools:ignore="VisualLintButtonSize" />
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/switchVibrate"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Silent Vibration"
-                        android:fontFamily="sans-serif" />
+                        android:text="@string/silent_vibration"
+                        android:fontFamily="sans-serif"
+                        tools:ignore="VisualLintButtonSize" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -464,7 +478,7 @@
         android:id="@+id/warningText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="PRIVACY BREACH DETECTED"
+        android:text="@string/privacy_breach_detected"
         android:textColor="@android:color/white"
         android:textSize="22sp"
         android:fontFamily="sans-serif-medium"
